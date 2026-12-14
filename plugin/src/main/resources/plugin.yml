@@ -4,6 +4,7 @@ main: com.skyblockexp.lifesteal.seasons.EzSeasonsPlugin
 author: Shadow48402
 description: Standalone season scheduling plugin with optional integrations
 api-version: 26.1
+folia-supported: true
 commands:
   season:
     description: View season status or run admin season subcommands

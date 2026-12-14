@@ -5,7 +5,7 @@ It runs timed season resets, sends reminder broadcasts, and provides `/season` s
 
 > This README is written for **server owners** first. API details are included near the end for plugin developers.
 
-> EzSeasons >= 2.0.0 is build for Minecraft 26.1 & Java 25
+> EzSeasons >= 2.0.0 is built for Minecraft 26.1 & Java 25 (tested on Paper 26.4; Folia supported)
 > EzSeasons < 2.0.0 is build for Minecraft 1.8-26.1 & Java 17
 
 ## Download
