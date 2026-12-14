@@ -11,7 +11,7 @@ public final class ServerEnvironment {
             hasMethod(Bukkit.class, "getGlobalRegionScheduler");
 
     private static final boolean FOLIA =
-            HAS_ASYNC_SCHEDULER || hasClass("io.papermc.paper.threadedregions.scheduler.AsyncScheduler");
+            hasClass("io.papermc.paper.threadedregions.RegionizedServer");
 
     private static final String BRAND;
 

@@ -1,7 +1,6 @@
 package com.skyblockexp.lifesteal.seasons;
 
 import com.skyblockexp.lifesteal.seasons.config.MessageService;
-import org.bukkit.scheduler.BukkitTask;
 
 public class Registry {
 
@@ -11,7 +10,7 @@ public class Registry {
 
     private MessageService messageService;
 
-    private BukkitTask seasonCheckTask;
+    private Runnable seasonCheckTask; // cancel action
 
     public SeasonsApiImpl getSeasonsApi() {
         return seasonsApi;
@@ -37,11 +36,11 @@ public class Registry {
         this.messageService = messageService;
     }
 
-    public BukkitTask getSeasonCheckTask() {
+    public Runnable getSeasonCheckTask() {
         return seasonCheckTask;
     }
 
-    public void setSeasonCheckTask(BukkitTask seasonCheckTask) {
+    public void setSeasonCheckTask(Runnable seasonCheckTask) {
         this.seasonCheckTask = seasonCheckTask;
     }
 }

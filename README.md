@@ -5,7 +5,7 @@ It runs timed season resets, sends reminder broadcasts, and provides `/season` s
 
 > This README is written for **server owners** first. API details are included near the end for plugin developers.
 
-> EzSeasons >= 2.0.0 is build for Minecraft 26.1 & Java 25
+> EzSeasons >= 2.0.0 is built for Minecraft 26.1 & Java 25 (tested on Paper 26.4; Folia supported)
 > EzSeasons < 2.0.0 is build for Minecraft 1.8-26.1 & Java 17
 
 ## Download
@@ -92,7 +92,7 @@ season:
 
 ## For developers (optional)
 
-EzSeasons exposes a Bukkit service API (`SeasonsApi`) for integrations. The API artifact is **pure Java** — it has no Bukkit/Paper dependency, so it stays compatible regardless of server version.
+EzSeasons exposes a Bukkit service API (`SeasonsApi`) for integrations. The API artifact is **pure Java** — it has no Bukkit/Paper dependency, so it stays compatible regardless of server version. Event classes (`SeasonResetEvent`, etc.) are shipped in the **plugin JAR**; add EzSeasons as a `softdepend` and the plugin JAR as a `provided` dependency if you need them.
 
 Integrated plugins receive lifecycle callbacks (`onRegister`, `onUnregister`, `onSeasonReset`) via the `SeasonsIntegration` interface, and can also listen to Bukkit events (`SeasonResetEvent`, etc.) which are included in the plugin JAR.
 
@@ -117,7 +117,7 @@ You can consume the API artifact in two ways:
   <dependency>
     <groupId>com.skyblockexp.lifesteal</groupId>
     <artifactId>ezseasons-api</artifactId>
-    <version>2.1.2</version>
+    <version>2.2.0</version>
     <scope>provided</scope>
   </dependency>
 </dependencies>
@@ -137,7 +137,7 @@ You can consume the API artifact in two ways:
   <dependency>
     <groupId>com.github.ez-plugins.EzSeasons</groupId>
     <artifactId>ezseasons-api</artifactId>
-    <version>v2.1.2</version>
+    <version>v2.2.0</version>
     <scope>provided</scope>
   </dependency>
 </dependencies>

@@ -15,7 +15,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.ServicePriority;
-import org.bukkit.scheduler.BukkitTask;
+import com.skyblockexp.lifesteal.seasons.compatibility.ReflectionScheduler;
 
 public class Bootstrap {
 
@@ -186,7 +186,7 @@ public class Bootstrap {
         }
 
         final long periodTicks = durationToTicks(seasonManager.getCheckInterval());
-        final BukkitTask seasonCheckTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+        final Runnable seasonCheckTask = ReflectionScheduler.runRepeating(plugin, () -> {
             final SeasonManager manager = registry.getSeasonManager();
             if (manager == null || !manager.isEnabled()) {
                 return;
@@ -194,14 +194,14 @@ public class Bootstrap {
             if (manager.shouldTriggerReset(System.currentTimeMillis())) {
                 manager.triggerSeasonReset("schedule");
             }
-        }, periodTicks, periodTicks);
+        }, periodTicks);
         registry.setSeasonCheckTask(seasonCheckTask);
     }
 
     private synchronized void cancelSeasonCheckTask() {
-        final BukkitTask seasonCheckTask = registry.getSeasonCheckTask();
+        final Runnable seasonCheckTask = registry.getSeasonCheckTask();
         if (seasonCheckTask != null) {
-            seasonCheckTask.cancel();
+            seasonCheckTask.run();
             registry.setSeasonCheckTask(null);
         }
     }
