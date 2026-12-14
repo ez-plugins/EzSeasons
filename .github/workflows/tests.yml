@@ -34,7 +34,7 @@ jobs:
         run: mvn -B -pl plugin -am -Dtest='*UnitTest' test org.jacoco:jacoco-maven-plugin:report
       - name: Add coverage summary to workflow report
         run: |
-          python - <<'PY'
+          python3 - <<'PY'
           import csv
           from pathlib import Path
 
