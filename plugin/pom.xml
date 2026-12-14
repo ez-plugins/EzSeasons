@@ -16,7 +16,7 @@
     <description>Standalone season scheduling plugin with optional integrations</description>
 
     <properties>
-        <mockbukkit.version>dev-d245e0a</mockbukkit.version>
+        <mockbukkit.version>4.134.1</mockbukkit.version>
         <junit.version>6.0.3</junit.version>
         <mockito.version>5.23.0</mockito.version>
         <jacoco.version>0.8.13</jacoco.version>
@@ -39,10 +39,10 @@
             <scope>compile</scope>
         </dependency>
 
-        <!-- Test: MockBukkit for Paper 26.1 -->
+        <!-- Test: MockBukkit for Paper 26.3 -->
         <dependency>
             <groupId>org.mockbukkit.mockbukkit</groupId>
-            <artifactId>mockbukkit-v26.1</artifactId>
+            <artifactId>mockbukkit-v26.3</artifactId>
             <version>${mockbukkit.version}</version>
             <scope>test</scope>
         </dependency>
