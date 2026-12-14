@@ -1,0 +1,105 @@
+name: Stable Release
+
+# Fires when a vX.Y.Z (or X.Y.Z) tag is pushed, or manually with a tag.
+on:
+  push:
+    tags:
+      - 'v[0-9]*.[0-9]*.[0-9]*'
+      - '[0-9]*.[0-9]*.[0-9]*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to release (e.g. 2.2.0)'
+        required: true
+
+jobs:
+  release:
+    name: Stable Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # Required for creating the GitHub Release
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Resolve version from tag
+        id: meta
+        run: |
+          REF="${{ github.event.inputs.tag || github.ref_name }}"
+          VERSION="${REF#v}"
+          echo "ref=${REF}"         >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Create and push tag if missing
+        run: |
+          REF="${{ steps.meta.outputs.ref }}"
+          if git rev-parse --verify --quiet "refs/tags/${REF}" > /dev/null; then
+            echo "Tag ${REF} already exists; skipping creation."
+          else
+            git config user.name  "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git tag "${REF}"
+            git push origin "${REF}"
+          fi
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Set release version in all POMs
+        run: |
+          mvn -B -ntp versions:set \
+            -DnewVersion="${{ steps.meta.outputs.version }}" \
+            -DprocessAllModules \
+            -DgenerateBackupPoms=false
+
+      - name: Build
+        run: mvn -B -ntp -DskipTests package
+
+      - name: Prepare release notes
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          NOTES=""
+          if [[ -f CHANGELOG.md ]]; then
+            NOTES=$(awk -v hdr="## [${VERSION}]" \
+              '/^## \[/ && p { exit } index($0, hdr) == 1 { p=1; next } p { print }' CHANGELOG.md)
+          fi
+          [[ -z "$NOTES" ]] && NOTES="EzSeasons ${VERSION}. See the commit history for details."
+          printf '%s\n' "$NOTES" > release-notes.md
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ steps.meta.outputs.ref }}" \
+            --title "EzSeasons ${{ steps.meta.outputs.version }}" \
+            --notes-file release-notes.md \
+            "plugin/target/ezseasons-v${{ steps.meta.outputs.version }}.jar"
+
+      - name: Release to Modrinth (stable)
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          modrinth-id: UNGj0zYA
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          modrinth-featured: true
+          name: "EzSeasons ${{ steps.meta.outputs.version }}"
+          version: "${{ steps.meta.outputs.version }}"
+          version-type: release
+          files: plugin/target/ezseasons-v${{ steps.meta.outputs.version }}.jar
+          game-versions: |
+            26.1.2
+            26.2
+            26.3
+            26.4
+          loaders: |
+            paper
+            purpur
+            folia
+          changelog-file: release-notes.md
