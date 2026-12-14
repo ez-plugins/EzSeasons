@@ -86,7 +86,7 @@ jobs:
       - name: Release to Modrinth (stable)
         uses: Kir-Antipov/mc-publish@v3.3
         with:
-          modrinth-id: ezplugins-ezseasons
+          modrinth-id: UNGj0zYA
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
           modrinth-featured: true
           name: "EzSeasons ${{ steps.meta.outputs.version }}"
