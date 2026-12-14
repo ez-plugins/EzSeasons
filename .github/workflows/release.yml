@@ -17,7 +17,8 @@ jobs:
     name: Stable Release
     runs-on: ubuntu-latest
     permissions:
-      contents: write  # Required for creating the GitHub Release
+      contents: write   # Required for creating the GitHub Release
+      packages: write   # Required for publishing to GitHub Packages
 
     steps:
       - name: Checkout
@@ -52,6 +53,9 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
 
       - name: Set release version in all POMs
         run: |
@@ -62,6 +66,13 @@ jobs:
 
       - name: Build
         run: mvn -B -ntp -DskipTests package
+
+      # Releases created with GITHUB_TOKEN do not trigger publish-packages.yml,
+      # so publish the Maven artifacts to GitHub Packages here.
+      - name: Publish to GitHub Packages
+        run: mvn -B -ntp -DskipTests deploy -DaltDeploymentRepository=github::default::https://maven.pkg.github.com/${{ github.repository }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Prepare release notes
         run: |
